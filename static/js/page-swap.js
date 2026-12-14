@@ -100,6 +100,41 @@
       });
   }
 
+  // Left index rail: highlight the entry whose section is on screen. Runs on
+  // load and again after every swap.
+  var railObserver = null;
+
+  function watchRail() {
+    if (railObserver) railObserver.disconnect();
+    railObserver = null;
+    var rail = document.querySelector(".projects-page__rail");
+    if (!rail || !("IntersectionObserver" in window)) return;
+    var links = Array.prototype.slice.call(rail.querySelectorAll('a[href^="#"]'));
+    var map = new Map();
+    links.forEach(function (link) {
+      var section = document.getElementById(decodeURIComponent(link.getAttribute("href").slice(1)));
+      if (section) map.set(section, link);
+    });
+    if (!map.size) return;
+    var setActive = function (link) {
+      links.forEach(function (item) {
+        item.classList.toggle("is-active", item === link);
+      });
+    };
+    setActive(links[0]);
+    railObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && map.has(entry.target)) setActive(map.get(entry.target));
+      });
+    }, { rootMargin: "-22% 0px -62% 0px", threshold: 0.01 });
+    map.forEach(function (_, section) {
+      railObserver.observe(section);
+    });
+  }
+
+  watchRail();
+  document.addEventListener("page:swapped", watchRail);
+
   document.addEventListener("click", function (event) {
     var link = event.target.closest("a[href]");
     if (!link || event.defaultPrevented || event.button !== 0) return;

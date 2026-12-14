@@ -26,20 +26,22 @@
 
   // Font presets (theme menu → Fonts), matching assets/css/custom.css.
   var FONTS = {
-    mono: ['"JetBrains Mono"', 800],
+    mono: ["Arial, Helvetica", 800],
     sans: ["Satoshi", 900],
     grotesk: ['"Space Grotesk"', 700],
     "fira-light": ['"Fira Code"', 500],
   };
 
-  var COUNT = 5200; // cubes allocated; the name uses as many as it needs
-  var COLS = 96; // sampling resolution across the widest word
-  var DEPTH = 2; // cubes deep
-  var PITCH = 0.18; // cube pitch in scene units; cubes touch at this pitch
+  var COUNT = 4200; // cubes allocated; the name uses as many as it needs
+  var COLS = 62; // sampling resolution across the widest word
+  var DEPTH = 2; // cubes deep, the same everywhere so the letters stay clean
+  var PITCH = 0.28; // cube pitch in scene units; cubes touch at this pitch
   var SIZE = PITCH;
 
+  // The hero always uses one face: following the font preset re-flowed the
+  // whole name on every change.
   function fontKey() {
-    return FONTS[root.dataset.uiFont] ? root.dataset.uiFont : "mono";
+    return "mono";
   }
 
   function fontFor() {
@@ -115,8 +117,8 @@
   // Per formation: group rotation (x, y, z), position on wide and narrow
   // screens (x, y) and scale (with a narrow-screen override).
   var FIG = {
-    name: { rot: [0.1, -0.14, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21 },
-    live: { rot: [0.1, -0.14, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21 },
+    name: { rot: [0.12, -0.2, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21 },
+    live: { rot: [0.12, -0.2, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21 },
     far: { rot: [1.4, 2.3, 0.8], off: [0, 0], narrow: [0, 0], scale: 1, narrowScale: 0.7 },
     ring: { rot: [0.9, 0, -1.2], off: [0, 0.75], narrow: [0, 0.9], scale: 1, narrowScale: 0.6 },
   };
@@ -127,18 +129,52 @@
   scene.background = new THREE.Color(0x050505);
   var camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0, 14);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-  var sun = new THREE.DirectionalLight(0xffffff, 0.7);
-  sun.position.set(5, 9, 8);
+  // Low ambient and a strong key light, so the three visible faces of every
+  // cube shade differently and the depth reads clearly.
+  scene.add(new THREE.AmbientLight(0xffffff, 0.42));
+  var sun = new THREE.DirectionalLight(0xffffff, 1.05);
+  sun.position.set(-6, 9, 10);
   scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xffffff, 0.3);
+  fill.position.set(8, -4, 3);
+  scene.add(fill);
 
   // ---------------------------------------------------------------- colours
 
   var probe = document.createElement("canvas").getContext("2d");
 
+  // oklch() → sRGB, for themes that define colours that way and browsers
+  // whose canvas does not parse it.
+  function oklch(text) {
+    var m = /oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)/.exec(text);
+    if (!m) return null;
+    var L = m[1].slice(-1) === "%" ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
+    var C = parseFloat(m[2]);
+    var h = (parseFloat(m[3]) * Math.PI) / 180;
+    var a = C * Math.cos(h);
+    var b = C * Math.sin(h);
+    var l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+    var mm = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+    var s2 = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+    var lin = [
+      4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s2,
+      -1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s2,
+      -0.0041960863 * l - 0.7034186147 * mm + 1.707614701 * s2,
+    ];
+    var out = lin.map(function (v) {
+      v = Math.max(0, Math.min(1, v));
+      return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+    });
+    return new THREE.Color(out[0], out[1], out[2]);
+  }
+
   function cssColor(name, fallback) {
     var value = getComputedStyle(root).getPropertyValue(name).trim();
     if (!value || !probe) return new THREE.Color(fallback);
+    if (value.indexOf("oklch") === 0) {
+      var converted = oklch(value);
+      if (converted) return converted;
+    }
     probe.clearRect(0, 0, 1, 1);
     probe.fillStyle = "#000";
     probe.fillStyle = value;
@@ -162,10 +198,12 @@
     var light = cssColor("--color-light", "#191919");
     var accent = cssColor("--color-primary", "#ff5f66");
     var body = cssColor("--color-body", "#050505");
-    target.base.copy(light);
+    // Cube faces sit clearly apart from the page colour in every theme.
+    target.base.copy(light).lerp(ink, 0.1);
     target.hiA.copy(accent);
     target.hiB.copy(accent).lerp(ink, 0.55);
-    target.ink.copy(ink);
+    // Outlines are a softened ink, so the name is not a wall of bright lines.
+    target.ink.copy(ink).lerp(body, 0.5);
     target.body.copy(body);
     colorsDirty = true;
     if (!colorsSet) {
@@ -204,7 +242,7 @@
     g.fillStyle = invert ? "#000" : "#fff";
     g.fillRect(0, 0, 128, 128);
     g.fillStyle = invert ? "#fff" : "#000";
-    var b = 10;
+    var b = 7;
     g.fillRect(0, 0, 128, b);
     g.fillRect(0, 128 - b, 128, b);
     g.fillRect(0, 0, b, 128);
@@ -302,8 +340,8 @@
       bandBottom = window.innerHeight * 0.66;
     }
     // Leave air above and below the name so it never crowds the stamp or the summary.
-    var availH = ((bandBottom - bandTop) / pxPerUnit) * 0.8;
-    var availW = (window.innerWidth / pxPerUnit) * 0.9;
+    var availH = ((bandBottom - bandTop) / pxPerUnit) * 0.86;
+    var availW = (window.innerWidth / pxPerUnit) * 0.84;
     var scale = Math.min(availH / nameBox.h, availW / nameBox.w);
     var centerY = (window.innerHeight / 2 - (bandTop + bandBottom) / 2) / pxPerUnit;
     ["name", "live", "ring"].forEach(function (key) {
@@ -387,13 +425,16 @@
   var ray = new THREE.Raycaster();
   var ndc = new THREE.Vector2(9, 9);
   var pointerAt = new THREE.Vector3();
+  // Parallax is relative: it measures the pointer against a reference point
+  // that starts where the pointer first appears and slowly follows it, so
+  // there is always room to tilt in every direction wherever the cursor began.
   var mouse = { x: 0, y: 0 };
+  var origin = null;
   var pointerIn = false;
   if (fine) {
     window.addEventListener("pointermove", function (event) {
       ndc.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
-      mouse.x = ndc.x;
-      mouse.y = ndc.y;
+      if (!origin) origin = { x: ndc.x, y: ndc.y };
       pointerIn = true;
     }, { passive: true });
     document.addEventListener("pointerleave", function () {
@@ -471,9 +512,17 @@
     var swirl = morph.from === "ring" ? (1 - f) * 2.2 : 0;
 
     ray.setFromCamera(ndc, camera);
+    if (origin && pointerIn) {
+      var follow = Math.min(1, dt * 0.35);
+      origin.x += (ndc.x - origin.x) * follow;
+      origin.y += (ndc.y - origin.y) * follow;
+      var easeP = stalled ? 1 : Math.min(1, dt * 5);
+      mouse.x += (Math.max(-1, Math.min(1, (ndc.x - origin.x) * 1.6)) - mouse.x) * easeP;
+      mouse.y += (Math.max(-1, Math.min(1, (ndc.y - origin.y) * 1.6)) - mouse.y) * easeP;
+    }
 
-    group.rotation.x = lerp(from.rot[0], to.rot[0], f) + mouse.y * 0.06;
-    group.rotation.y = lerp(from.rot[1], to.rot[1], f) + (reduce ? 0 : Math.sin(t * 0.0002) * 0.08) + mouse.x * 0.1;
+    group.rotation.x = lerp(from.rot[0], to.rot[0], f) - mouse.y * 0.09;
+    group.rotation.y = lerp(from.rot[1], to.rot[1], f) + (reduce ? 0 : Math.sin(t * 0.00025) * 0.1) + mouse.x * 0.16;
     group.rotation.z = lerp(from.rot[2], to.rot[2], f) + swirl;
     // The whole group sits a little behind the focal plane.
     group.position.set(lerp(offA[0], offB[0], f), lerp(offA[1], offB[1], f) + drift, -2.5);
@@ -490,10 +539,10 @@
         var dx = w.x - pointerAt.x;
         var dy = w.y - pointerAt.y;
         var dist = Math.sqrt(dx * dx + dy * dy);
-        var RADIUS = 0.7;
+        var RADIUS = 0.45;
         if (dist < RADIUS && dist > 0.0001) {
           var amount = (RADIUS - dist) / RADIUS;
-          push.set((dx / dist) * amount * 0.32, (dy / dist) * amount * 0.32, amount * 0.25);
+          push.set((dx / dist) * amount * 0.12, (dy / dist) * amount * 0.12, amount * 0.1);
           w.add(push);
           group.worldToLocal(w);
           tmp.copy(w);

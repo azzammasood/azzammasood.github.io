@@ -2,7 +2,7 @@
   <nav class="navbar container py-1" aria-label="Primary navigation">
     <div class="order-0 hidden lg:block">
       {{ if not .IsHome }}
-        <a class="site-name-link" href="{{ site.Home.RelPermalink }}">Ahmad Uzzam<span class="site-name-link__spinner" aria-hidden="true"></span></a>
+        <a class="site-name-link" data-no-preview href="{{ site.Home.RelPermalink }}">Ahmad Uzzam<span class="site-name-link__spinner" aria-hidden="true"></span></a>
       {{ end }}
     </div>
     <input id="nav-toggle" type="checkbox" class="hidden" />
