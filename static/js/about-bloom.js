@@ -1,5 +1,5 @@
-// About page: clicking the profile photo flips it once like a coin, in 3D,
-// while three thin rings ripple out from behind it and fade. Nothing else.
+// About page: clicking the profile photo sends one thin ring rippling out
+// from it while the photo gives a small press. Nothing else.
 // Styles (and the keyframes) live in assets/css/press.css.
 (function () {
   "use strict";
@@ -14,7 +14,7 @@
     busy = true;
     var rect = photo.getBoundingClientRect();
     var rings = [];
-    for (var i = 0; i < 3; i += 1) {
+    for (var i = 0; i < 1; i += 1) {
       var ring = document.createElement("span");
       ring.className = "about-ripple";
       ring.setAttribute("aria-hidden", "true");
@@ -26,14 +26,14 @@
       document.body.appendChild(ring);
       rings.push(ring);
     }
-    photo.classList.add("is-flipping");
+    photo.classList.add("is-pressed");
     window.setTimeout(function () {
-      photo.classList.remove("is-flipping");
+      photo.classList.remove("is-pressed");
       rings.forEach(function (ring) {
         if (ring.parentNode) ring.parentNode.removeChild(ring);
       });
       busy = false;
-    }, 1700);
+    }, 1000);
   }
 
   photo.addEventListener("click", play);

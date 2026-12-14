@@ -11,6 +11,8 @@
   var main = document.querySelector("main");
   if (!main) return;
   var busy = false;
+  // The page currently shown, so in-page (#hash) history entries are left alone.
+  var shownPath = window.location.pathname + window.location.search;
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
   function isPage(url) {
@@ -72,6 +74,7 @@
         var next = doc.querySelector("main");
         if (!next) throw new Error("no main");
         if (push) history.pushState({ swap: true }, "", url.href);
+        shownPath = url.pathname + url.search;
         document.title = doc.title;
         document.body.className = doc.body.className;
         var brand = doc.querySelector(".header .order-0");
@@ -154,6 +157,9 @@
   }, true);
 
   window.addEventListener("popstate", function () {
+    // Jumping to a section of the same page also fires popstate; only a
+    // change of page needs new content.
+    if (window.location.pathname + window.location.search === shownPath) return;
     swap(new URL(window.location.href), false);
   });
 })();
