@@ -4579,3 +4579,204 @@ body.is-home .site-signature,
 body.is-home .site-side-nav {
   transition: opacity 700ms ease 250ms;
 }
+
+/* ------------------------------------------------------------------------- */
+/* Project data sections (content/english/projects/roshni.md): source cards,  */
+/* pipeline steps and a one-series bar chart, all in theme tokens.           */
+/* ------------------------------------------------------------------------- */
+.pd-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.875rem;
+  max-width: 52rem;
+  margin: 1rem 0 2rem;
+}
+
+.pd-source {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-light);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.pd-source__org {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.pd-source__name {
+  color: var(--color-text-dark);
+  font-size: 1rem;
+}
+
+.pd-source__format {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-text-light);
+}
+
+.pd-source__what {
+  color: var(--color-text);
+}
+
+.pd-source__count {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--color-border);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-text-dark);
+}
+
+.content .pd-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.875rem;
+  max-width: 52rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.content .pd-flow__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-light);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.content .pd-flow__step::before,
+.content .pd-flow__step::marker {
+  content: none;
+}
+
+.pd-flow__step strong {
+  color: var(--color-text-dark);
+  font-size: 1rem;
+}
+
+.pd-flow__num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-primary);
+}
+
+.pd-chart {
+  max-width: 44rem;
+  margin: 1rem 0 1.25rem;
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-light);
+}
+
+.pd-chart__title {
+  margin-bottom: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  line-height: 1.4;
+}
+
+.pd-chart__rows {
+  display: grid;
+  gap: 2px;
+}
+
+.pd-chart__row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.2rem 0.25rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.pd-chart__row:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.pd-chart__row > [role="rowheader"] {
+  color: var(--color-text-dark);
+  font-weight: 600;
+}
+
+.pd-chart__row small {
+  color: var(--color-text-light);
+  font-weight: 400;
+  font-size: 0.78rem;
+}
+
+.pd-chart__track {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.15rem;
+}
+
+.pd-chart__bar {
+  /* Scale: 12 hours a day is the full width (IESCO's highest level). */
+  width: calc(var(--v) / 12 * (100% - 3.5rem));
+  min-width: 2px;
+  height: 0.9rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-primary);
+}
+
+.pd-chart__val {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.pd-chart__row--nil .pd-chart__val {
+  color: var(--color-text-light);
+  font-style: italic;
+}
+
+.content .pd-chart__note {
+  margin: 0.8rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-text-light);
+}
+
+:root[data-ui-style="neobrutalism"] .pd-source,
+:root[data-ui-style="neobrutalism"] .content .pd-flow__step,
+:root[data-ui-style="neobrutalism"] .pd-chart {
+  border: 2px solid var(--nb-shadow);
+  border-radius: 0;
+  box-shadow: 4.5px 4.5px 0 var(--nb-shadow);
+}
+
+:root[data-ui-style="neobrutalism"] .content .pd-flow__step {
+  border-left: 6px solid var(--color-primary);
+}
+
+@media (max-width: 640px) {
+  .pd-chart__row {
+    grid-template-columns: 6.5rem 1fr;
+  }
+
+  .pd-chart__row small {
+    display: none;
+  }
+}

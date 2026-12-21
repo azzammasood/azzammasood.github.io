@@ -5,6 +5,7 @@ description: "One source of truth for metric definitions: stakeholders define ru
 date: 2026-10-14T10:00:00Z
 weight: 2
 image: "/images/projects/logicgate/logicgate.png"
+thumbnail: "/images/projects/logicgate/logicgate.gif"
 animation: "logicgate"
 website: "https://logicgate.space"
 loom: "https://www.loom.com/share/c6bc4fa4ae5a409fad0a14015eefeb62"
@@ -48,7 +49,3 @@ The engineers in the middle were left guessing, rewriting SQL every time the "ru
 </div>
 
 Try it at [logicgate.space](https://logicgate.space), or watch the [3-minute walkthrough on Loom](https://www.loom.com/share/c6bc4fa4ae5a409fad0a14015eefeb62).
-
-### Stack
-
-Built with **Next.js**, **TypeScript**, **Supabase**, and **Prisma**.
