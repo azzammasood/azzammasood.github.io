@@ -1,6 +1,19 @@
 {{ define "main" }}
   <section class="projects-page project-single-page">
     <div class="projects-page__shell">
+      {{/* Section rail: the page's own h3/h4 headings, highlighted on scroll by static/js/page-swap.js. */}}
+      {{ $headings := slice }}
+      {{ range .Fragments.Headings }}{{ range .Headings }}{{ range .Headings }}
+        {{ $headings = $headings | append . }}
+        {{ range .Headings }}{{ $headings = $headings | append . }}{{ end }}
+      {{ end }}{{ end }}{{ end }}
+      {{ with $headings }}
+        <aside class="projects-page__rail project-single__rail" aria-label="On this page">
+          {{ range . }}
+            <a href="#{{ .ID }}"{{ if eq .Level 4 }} class="project-single__rail-sub"{{ end }}>{{ .Title | plainify }}</a>
+          {{ end }}
+        </aside>
+      {{ end }}
       <article class="projects-page__main">
         <header class="projects-page__header">
           <h1>{{ .Title }}</h1>

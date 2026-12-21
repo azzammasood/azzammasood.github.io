@@ -15,23 +15,21 @@ tags: ["Next.js", "TypeScript", "Supabase", "Prisma", "SQL", "dbt"]
 draft: false
 ---
 
-### The problem
+### The Problem
 
 Dashboards disagree. Not because the data is wrong, but because the definitions are.
 
-In my experience working with data teams, "active customer" or "MRR" often lives in old SQL queries, dashboards, and Slack or WhatsApp threads. Change a filter and nobody knows who did it or why. Business stakeholders can't read the logic, so they just have to trust it.
-
-Day to day, that looked like this:
+In my experience working with data teams, a metric like "active customer" or "MRR" lives in old SQL queries, dashboards and chat threads:
 
 * Every stakeholder had their own version of the logic.
 * Nothing was documented anywhere.
 * Definitions changed daily, verbally or in chat.
 * Nobody knew which version was "current", or who approved it.
-* So the same metric came out different in every dashboard.
+* Business stakeholders couldn't read the logic, so they had to trust it.
 
 The engineers in the middle were left guessing, rewriting SQL every time the "rules" moved. The problem was never the data. It was that the business logic had no home.
 
-### The solution
+### The Solution
 
 **LogicGate** is that home:
 
@@ -47,5 +45,3 @@ The engineers in the middle were left guessing, rewriting SQL every time the "ru
 <div class="project-video">
   <iframe src="https://www.loom.com/embed/c6bc4fa4ae5a409fad0a14015eefeb62" title="LogicGate walkthrough" loading="lazy" allowfullscreen></iframe>
 </div>
-
-Try it at [logicgate.space](https://logicgate.space), or watch the [3-minute walkthrough on Loom](https://www.loom.com/share/c6bc4fa4ae5a409fad0a14015eefeb62).

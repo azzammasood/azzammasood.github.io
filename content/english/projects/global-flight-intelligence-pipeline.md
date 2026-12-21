@@ -30,7 +30,7 @@ A real-time, end-to-end pipeline that **captures**, **processes**, and **visuali
 * **Grafana as code** — data sources and dashboards provisioned from repo (minimal manual UI setup).
 * **Go concurrency** — goroutines, context, and graceful shutdown.
 
-### Run it
+### Run It
 
 **Prerequisites:** Docker & Compose, **Go 1.20+**.
 

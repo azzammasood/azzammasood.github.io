@@ -10,13 +10,13 @@ tags: ["Airflow", "dbt", "OpenLineage", "Marquez", "PostgreSQL", "Terraform", "S
 draft: false
 ---
 
-### The problem
+### The Problem
 
 I built this to tackle a problem every data team hits: **bad data reaches dashboards**, and nobody knows **where it broke** or **how to fix it**.
 
 In an e-commerce pipeline, that can mean revenue dashboards drift, product metrics look inconsistent, and the team has to manually trace raw tables, transformations, and downstream models just to understand what changed.
 
-### The solution
+### The Solution
 
 This pipeline covers the full journey of e-commerce data: from raw orders landing in **S3**, through transformation and quality checks with **dbt**, to a **Marquez** catalog that tracks lineage automatically.
 
@@ -41,7 +41,7 @@ The goal was to make the pipeline observable from ingestion to analytics, with a
 4. **Tests** - 24 automated checks run before the data is trusted by dashboards.
 5. **Lineage capture** - OpenLineage emits run metadata into Marquez.
 
-### Data quality examples
+### Data Quality Examples
 
 | Check | What it catches |
 | ----- | ---------------- |
@@ -55,7 +55,7 @@ The goal was to make the pipeline observable from ingestion to analytics, with a
 
 After each run you can open Marquez, pick the Postgres namespace, and open **`fct_orders`** to see the full graph back to raw sources. That makes "revenue looks wrong" investigations fast.
 
-### Run it locally
+### Run It Locally
 
 You need **Docker** and **Docker Compose**.
 
@@ -75,4 +75,4 @@ Then open **Airflow** at `http://localhost:8080` (admin / admin) and **Marquez**
 
 <img src="/images/projects/ecommerce-data-quality-lineage/marquez%20ui.png" alt="Marquez lineage UI" class="my-6 w-full max-w-4xl rounded-lg border border-border shadow-sm dark:border-darkmode-border" loading="lazy" width="1200" height="675" />
 
-If this project helped you, consider giving it a star on [GitHub](https://github.com/azzammasood/ecommerce-data-quality-lineage-platform).
+The code is on [GitHub](https://github.com/azzammasood/ecommerce-data-quality-lineage-platform).

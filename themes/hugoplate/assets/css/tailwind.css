@@ -1014,9 +1014,6 @@
     --tw-invert: invert(100%);
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
   }
-  .filter {
-    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
-  }
   .backdrop-blur-sm {
     --tw-backdrop-blur: blur(var(--blur-sm));
     -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
@@ -3269,7 +3266,7 @@ input#nav-toggle:checked ~ #nav-menu {
   --landing-stripe: rgba(187, 154, 247, 0.13);
   --landing-muted-band: #24283b;
 }
-.is-home footer {
+.is-home footer, .is-about footer {
   display: none;
 }
 .landing-hero {
@@ -6791,6 +6788,35 @@ body.is-home .site-status, body.is-home .site-signature, body.is-home .site-side
   .pd-chart__row small {
     display: none;
   }
+}
+.projects-page__rail.project-single__rail {
+  gap: 0.35rem;
+}
+.projects-page__rail a.project-single__rail-sub {
+  padding-left: 3.1rem;
+  font-size: 0.8em;
+  color: var(--color-text-light);
+}
+.project-single__content h3 {
+  margin: clamp(3.5rem, 7vw, 5rem) 0 1.25rem;
+  scroll-margin-top: 2rem;
+}
+.project-single__content h4 {
+  margin: clamp(2.25rem, 4.5vw, 3rem) 0 1rem;
+  scroll-margin-top: 2rem;
+}
+.project-single__content > h3:first-child {
+  margin-top: 2.5rem;
+}
+.project-single__content > p, .project-single__content > ul, .project-single__content > ol, .project-single__content > table {
+  margin-bottom: 1.5rem;
+}
+.project-single__content li + li {
+  margin-top: 0.6rem;
+}
+.project-single__content .project-video, .project-single__content .pd-arch, .project-single__content .pd-chart, .project-single__content .pd-sources {
+  margin-top: 1.5rem;
+  margin-bottom: 2rem;
 }
 :root {
   --pp-ink: var(--color-text-dark);

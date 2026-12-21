@@ -9,13 +9,13 @@ author: "Ahmad Uzzam Masood"
 tags: ["AWS Glue", "Kinesis", "Apache Iceberg", "Redshift", "QuickSight", "SNS", "Lambda", "Isolation Forest"]
 draft: false
 ---
-### The problem
+### The Problem
 
 Telecom operators usually discover outages after a tower has already degraded enough to fall offline. That means reactive maintenance, emergency dispatches, revenue loss, and a poor customer experience in the affected area.
 
 I wanted to model a more mature operating pattern: ingest physical telemetry from telecom hardware in near real time, detect anomalous multivariate behavior before failure, and surface a practical risk view for both engineering and leadership.
 
-### The solution
+### The Solution
 
 I designed a **serverless AWS medallion lakehouse** that ingests site telemetry from edge gateways into **Kinesis**, lands raw events in **S3**, processes and scores them in **AWS Glue**, stores curated layers in **Apache Iceberg**, and exposes executive-ready reporting through **Redshift Serverless** and **QuickSight**.
 
@@ -24,16 +24,6 @@ The anomaly-detection path uses an **Isolation Forest** model applied inside dis
 ### Architecture
 
 ![Architecture diagram](/images/projects/aws-predictive-site-outage/architecture.png)
-
-* **Edge hardware** - rectifiers, PLCs, and HVAC systems at telecom sites produce voltage, current, and temperature telemetry.
-* **Industrial gateway** - polls Modbus TCP / RTU registers, buffers locally during link loss, and publishes encrypted JSON payloads upstream.
-* **Amazon Kinesis Data Streams** - absorbs bursty telemetry and reconnect spikes from offline sites.
-* **Amazon Kinesis Data Firehose** - micro-batches raw JSON to S3 to avoid the small-file problem.
-* **AWS Glue (PySpark)** - enforces schema, applies data-quality handling, and runs anomaly scoring.
-* **Apache Iceberg on S3** - provides ACID-style `MERGE` behavior for deduplication and change-safe writes.
-* **AWS Step Functions + EventBridge** - orchestrates the batch sequence every 15 minutes.
-* **Amazon CloudWatch + SNS + Lambda** - turns elevated anomaly counts into operational Slack alerts.
-* **Amazon Redshift Serverless + QuickSight** - powers a zero-ETL executive risk dashboard on top of Gold tables.
 
 ### Workflow
 
@@ -45,7 +35,7 @@ The anomaly-detection path uses an **Isolation Forest** model applied inside dis
 6. **Alerting** - CloudWatch thresholds on anomaly counts trigger SNS, which invokes Lambda to deliver rich Slack alerts with context.
 7. **Serving** - Redshift Spectrum mounts the Gold Iceberg tables directly from S3, and QuickSight visualizes site risk, power draw, and thermal trends.
 
-### Why these design choices
+### Why These Design Choices
 
 | Decision | Why it mattered |
 | ----- | ----- |
@@ -56,31 +46,7 @@ The anomaly-detection path uses an **Isolation Forest** model applied inside dis
 | **Redshift Spectrum over copied warehouse loads** | Preserves a zero-ETL serving pattern and avoids extra data movement into a separate BI store. |
 | **SNS + Lambda alert fanout** | Keeps the ETL layer decoupled from the final incident delivery channel. |
 
-### Production-minded details
-
-This project also accounts for real-world edge and lakehouse concerns:
-
-* **Offline buffering** at the gateway prevents data loss during network drops.
-* **Burst tolerance** in Kinesis helps absorb reconnect storms when many buffered sites come back online.
-* **Late and duplicate event handling** is managed with Iceberg upserts instead of brittle append-only logic.
-* **Dead-letter handling** is part of the design so malformed records do not crash the pipeline.
-* **Historical correctness** can be preserved through dimension modeling patterns such as site-capacity history.
-
-### Repository structure
-
-```text
-.
-├── docs/                 # Architecture and service diagrams
-├── glue_jobs/            # PySpark ETL jobs
-├── lambda_functions/     # Slack alerting handlers
-├── producer/             # Telemetry simulators
-├── terraform/            # Infrastructure as Code
-├── .github/workflows/    # CI/CD pipelines
-├── Makefile              # Automation commands
-└── README.md
-```
-
-### Deployment flow
+### Deployment Flow
 
 ```bash
 git clone https://github.com/azzammasood/aws-predictive-site-outage.git
@@ -102,4 +68,4 @@ You need an **AWS account**, **Terraform 1.4+**, **Python 3.9+**, and a **Slack 
 
 <img src="/images/projects/aws-predictive-site-outage/redshift.png" alt="Redshift serving layer diagram" class="my-6 w-full max-w-4xl rounded-lg border border-border shadow-sm dark:border-darkmode-border" loading="lazy" width="1200" height="720" />
 
-If this project helped you, consider giving it a star on [GitHub](https://github.com/azzammasood/aws-predictive-site-outage).
+The code is on [GitHub](https://github.com/azzammasood/aws-predictive-site-outage).
