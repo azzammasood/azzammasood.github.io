@@ -9,13 +9,13 @@ author: "Ahmad Uzzam Masood"
 tags: ["AWS Glue", "Kinesis", "Apache Iceberg", "Redshift", "QuickSight", "SNS", "Lambda", "Isolation Forest"]
 draft: false
 ---
-### What the problem was
+### The problem
 
 Telecom operators usually discover outages after a tower has already degraded enough to fall offline. That means reactive maintenance, emergency dispatches, revenue loss, and a poor customer experience in the affected area.
 
 I wanted to model a more mature operating pattern: ingest physical telemetry from telecom hardware in near real time, detect anomalous multivariate behavior before failure, and surface a practical risk view for both engineering and leadership.
 
-### How I solved it
+### The solution
 
 I designed a **serverless AWS medallion lakehouse** that ingests site telemetry from edge gateways into **Kinesis**, lands raw events in **S3**, processes and scores them in **AWS Glue**, stores curated layers in **Apache Iceberg**, and exposes executive-ready reporting through **Redshift Serverless** and **QuickSight**.
 

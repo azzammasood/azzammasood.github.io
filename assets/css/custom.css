@@ -4636,46 +4636,84 @@ body.is-home .site-side-nav {
   color: var(--color-text-dark);
 }
 
-.content .pd-flow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 0.875rem;
-  max-width: 52rem;
-  margin: 1rem 0 1.25rem;
-  padding: 0;
-  list-style: none;
-  counter-reset: none;
+.pd-arch {
+  max-width: 60rem;
+  margin: 1rem 0 1.5rem;
 }
 
-.content .pd-flow__step {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0.9rem 1rem;
+.pd-arch__scroll {
+  overflow-x: auto;
+  padding: 0.75rem;
   border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-primary);
   border-radius: 8px;
-  background: var(--color-light);
-  font-size: 0.92rem;
-  line-height: 1.5;
+  background: var(--color-body);
 }
 
-.content .pd-flow__step::before,
-.content .pd-flow__step::marker {
-  content: none;
-}
-
-.pd-flow__step strong {
-  color: var(--color-text-dark);
-  font-size: 1rem;
-}
-
-.pd-flow__num {
+.pd-arch svg {
+  display: block;
+  width: 100%;
+  min-width: 46rem;
+  height: auto;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--color-primary);
+}
+
+.pd-arch .a-box {
+  fill: var(--color-light);
+  stroke: var(--color-border);
+  stroke-width: 1.2;
+}
+
+.pd-arch .a-box--step {
+  stroke: var(--color-primary);
+}
+
+.pd-arch .a-zone {
+  fill: none;
+  stroke: var(--color-text-light);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
+}
+
+.pd-arch .a-title {
+  fill: var(--color-text-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pd-arch .a-sub {
+  fill: var(--color-text-light);
+  font-size: 11px;
+}
+
+.pd-arch .a-num {
+  fill: var(--color-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.pd-arch .a-label {
+  fill: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pd-arch .a-arrow {
+  fill: none;
+  stroke: var(--color-text-light);
+  stroke-width: 1.4;
+}
+
+.pd-arch .a-head {
+  fill: var(--color-text-light);
+}
+
+.pd-arch__caption {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--color-text-light);
 }
 
 .pd-chart {
@@ -4760,15 +4798,11 @@ body.is-home .site-side-nav {
 }
 
 :root[data-ui-style="neobrutalism"] .pd-source,
-:root[data-ui-style="neobrutalism"] .content .pd-flow__step,
+:root[data-ui-style="neobrutalism"] .pd-arch__scroll,
 :root[data-ui-style="neobrutalism"] .pd-chart {
   border: 2px solid var(--nb-shadow);
   border-radius: 0;
   box-shadow: 4.5px 4.5px 0 var(--nb-shadow);
-}
-
-:root[data-ui-style="neobrutalism"] .content .pd-flow__step {
-  border-left: 6px solid var(--color-primary);
 }
 
 @media (max-width: 640px) {

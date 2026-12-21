@@ -15,7 +15,7 @@ tags: ["Next.js", "TypeScript", "Supabase", "Prisma", "SQL", "dbt"]
 draft: false
 ---
 
-### What the problem was
+### The problem
 
 Dashboards disagree. Not because the data is wrong, but because the definitions are.
 
@@ -31,7 +31,7 @@ Day to day, that looked like this:
 
 The engineers in the middle were left guessing, rewriting SQL every time the "rules" moved. The problem was never the data. It was that the business logic had no home.
 
-### How I solved it
+### The solution
 
 **LogicGate** is that home:
 

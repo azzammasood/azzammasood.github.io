@@ -10,13 +10,13 @@ tags: ["Airflow", "dbt", "OpenLineage", "Marquez", "PostgreSQL", "Terraform", "S
 draft: false
 ---
 
-### What the Problem was
+### The problem
 
 I built this to tackle a problem every data team hits: **bad data reaches dashboards**, and nobody knows **where it broke** or **how to fix it**.
 
 In an e-commerce pipeline, that can mean revenue dashboards drift, product metrics look inconsistent, and the team has to manually trace raw tables, transformations, and downstream models just to understand what changed.
 
-### How I solved it
+### The solution
 
 This pipeline covers the full journey of e-commerce data: from raw orders landing in **S3**, through transformation and quality checks with **dbt**, to a **Marquez** catalog that tracks lineage automatically.
 
