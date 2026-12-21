@@ -6993,7 +6993,7 @@ main, footer {
   --landing-muted-band: oklch(0.23 0.035 56);
 }
 :root {
-  --pp-edge: clamp(1rem, 3.4vw, 3.4rem);
+  --pp-edge: clamp(0.6rem, 1.3vw, 1.3rem);
 }
 @media (min-width: 1301px) {
   :root:root:root .header.site-chrome .site-top-controls {
@@ -7070,6 +7070,31 @@ main, footer {
   max-height: none;
   object-fit: contain;
   object-position: left center;
+}
+:root:root .site-status {
+  left: var(--pp-edge);
+}
+:root:root .site-signature {
+  right: var(--pp-edge);
+}
+@media (min-width: 1301px) {
+  :root:root:root .projects-page__shell {
+    margin-left: clamp(13.5rem, 15vw, 16.5rem);
+    margin-right: clamp(9rem, 10.5vw, 11.5rem);
+  }
+  :root:root:root .section-page--plain .projects-page__shell {
+    margin-left: clamp(1.5rem, 5vw, 5rem);
+  }
+  :root:root:root .section-page--centered .projects-page__shell {
+    margin-left: clamp(9rem, 17vw, 20rem);
+  }
+  :root:root .header .site-side-nav .nav-item {
+    display: flex;
+    justify-content: flex-end;
+  }
+  :root:root .header .site-side-nav .nav-link {
+    width: auto;
+  }
 }
 @layer base {
   input:where([type='text']),input:where(:not([type])),input:where([type='email']),input:where([type='url']),input:where([type='password']),input:where([type='number']),input:where([type='date']),input:where([type='datetime-local']),input:where([type='month']),input:where([type='search']),input:where([type='tel']),input:where([type='time']),input:where([type='week']),select:where([multiple]),textarea,select {
