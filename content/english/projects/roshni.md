@@ -4,7 +4,7 @@ meta_title: "Roshni: a live load-shedding tracker for Pakistan"
 description: "A daily data platform that turns Pakistan's published load-shedding schedules, spreadsheets and NEPRA reports into one bilingual site: who is scheduled to be dark now, your own feeder, and plain-language answers backed by SQL."
 date: 2026-12-20T10:00:00Z
 weight: 1
-image: "/images/projects/roshni/roshni.png"
+image: "/images/projects/roshni/roshni.gif"
 website: "https://azzammasood.github.io/roshni-site/en/"
 loom: "https://www.loom.com/share/da4a6702b5be4f41892cdfb17e42f720"
 categories: ["Data Engineering", "Public Data", "Product"]
