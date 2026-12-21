@@ -29,7 +29,7 @@
         root.dataset.uiFont = font;
         root.classList.toggle("dark", !/^(mono|kodama-grove)$/.test(theme));
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        // Pages rendered inside a link preview show their content immediately.
+        // Pages rendered inside a frame show their content immediately.
         if (window.self !== window.top) return;
         // First visit ever, on the home page: play the intro (essentials/intro.html) once.
         var intro = false;

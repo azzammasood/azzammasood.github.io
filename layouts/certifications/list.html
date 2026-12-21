@@ -41,7 +41,7 @@
                 {{ end }}
                 <p>{{ .summary }}</p>
                 {{ with .link }}
-                  <a class="project-row__link" href="{{ . }}" target="_blank" rel="noopener" data-link-preview data-preview-image="{{ $cert.image | relURL }}" data-preview-title="{{ $cert.title }}">View certification</a>
+                  <a class="project-row__link" href="{{ . }}" target="_blank" rel="noopener">View certification</a>
                 {{ end }}
               </div>
             </article>

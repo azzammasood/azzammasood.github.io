@@ -15,7 +15,9 @@ I am a Data Engineer with a deep interest in building systems that provide high-
 
 I enjoy building data products, but I also care about the deeper parts of the Data Engineering Lifecycle: security, data management, DataOps, data architecture, orchestration, and software engineering.
 
-Most recently, I worked as a Principal Data Engineer at Nayatel until June 2026.
+I currently work at DPL as a forward-deployed Data Engineer for iApartments, a smart apartment platform for multifamily properties. I build batch pipelines on AWS into an Iceberg data lake, curated Redshift models with the dashboards on top, and an AI support agent for the smart devices.
+
+Before DPL, I was a Principal Data Engineer at Nayatel from January 2025 to June 2026.
 
 ## Interests
 

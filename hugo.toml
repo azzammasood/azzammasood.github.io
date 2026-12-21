@@ -142,9 +142,6 @@ lazy = false
 link = "js/command-palette.js"
 lazy = false
 [[params.plugins.js]]
-link = "js/link-preview.js"
-lazy = false
-[[params.plugins.js]]
 link = "js/site-extras.js"
 lazy = false
 [[params.plugins.js]]

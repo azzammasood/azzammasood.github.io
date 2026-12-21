@@ -14,7 +14,7 @@
       {{ with $banner.content }}
         <p class="pp-lead">{{ . | markdownify }}</p>
       {{ end }}
-      <div class="landing-hero__actions pp-actions" data-no-preview>
+      <div class="landing-hero__actions pp-actions">
         {{ with $banner.button }}
           {{ if .enable }}
             <a class="landing-button landing-button--primary" href="{{ .link | relLangURL }}">{{ .label }}</a>
