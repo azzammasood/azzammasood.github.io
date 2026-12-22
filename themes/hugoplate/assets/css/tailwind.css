@@ -7059,17 +7059,25 @@ main, footer {
 }
 :root:root .experience-company-header {
   justify-content: flex-start;
-  width: 9rem;
+  width: 8rem;
   height: 4rem;
   min-height: 0;
+  max-width: none;
+  overflow: hidden;
+  border-radius: 6px !important;
 }
 :root:root .experience-company-header img {
   width: 100%;
   height: 100%;
   max-width: none;
   max-height: none;
-  object-fit: contain;
-  object-position: left center;
+  object-fit: cover;
+  object-position: center;
+}
+@media (min-width: 768px) {
+  :root:root .experience-entry__hero {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
 }
 :root:root .site-status {
   left: var(--pp-edge);

@@ -2,8 +2,8 @@
 // assets/css/press.css): the site owner's name built from 3D cubes.
 // Every time the home page opens the cubes arrive a different way (see
 // ARRIVALS): flying in from all around, swirling in from a ring, raining
-// down, sliding in from both sides, rushing past the camera, or re-sorting
-// themselves in place. The same arrival never plays twice in a row.
+// down, sliding in from both sides, rushing past the camera, re-sorting
+// themselves in place, or pouring out of the pipeline in the background. The same arrival never plays twice in a row.
 // The letterforms come from the font preset chosen in the theme menu: the
 // name is drawn with that web font on an offscreen canvas and every filled
 // pixel becomes a cube, two cubes deep. Changing the font re-flows the cubes
@@ -130,10 +130,13 @@
     sides: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 1700 },
     through: { rot: [0.12, 0, 0.5], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2000 },
     shuffle: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 1800 },
+    // Pipe: the cubes start packed inside the background tunnel and leave it
+    // one after another ("stagger" is the share of the time spent waiting).
+    pipe: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 3400, stagger: 0.62 },
   };
-  var ARRIVALS = ["far", "ring", "gyre", "rain", "sides", "through", "shuffle"];
+  var ARRIVALS = ["far", "ring", "gyre", "rain", "sides", "through", "shuffle", "pipe"];
   // Formations placed and sized like the name; the two rings only follow its position.
-  var FITTED = ["name", "live", "rain", "sides", "through", "shuffle"];
+  var FITTED = ["name", "live", "rain", "sides", "through", "shuffle", "pipe"];
 
   // A different arrival from the one that played last time.
   function pickArrival() {
@@ -319,9 +322,12 @@
   group.add(cellsMesh);
   var role = [];
   var random = rng(20260107);
-  var F = { name: [], live: [], far: [], ring: [], rain: [], sides: [], through: [], shuffle: [] };
+  var F = { name: [], live: [], far: [], ring: [], rain: [], sides: [], through: [], shuffle: [], pipe: [] };
   // Per formation, which instances are in use (1) or parked at zero size (0).
-  var V = { name: [], live: [], far: [], ring: [], rain: [], sides: [], through: [], shuffle: [] };
+  var V = { name: [], live: [], far: [], ring: [], rain: [], sides: [], through: [], shuffle: [], pipe: [] };
+  // Pipe arrival: when each cube leaves the tunnel, 0 (first) to 1 (last).
+  var pipeDelay = [];
+  var usedCount = 0;
 
   for (var i = 0; i < COUNT; i += 1) {
     var r = random();
@@ -339,10 +345,11 @@
     F.ring.push(new THREE.Vector3(Math.cos(ang) * ringRad, Math.sin(ang) * ringRad * 0.7, (random() - 0.5) * 3));
     F.name.push(new THREE.Vector3());
     F.live.push(new THREE.Vector3());
-    ["rain", "sides", "through", "shuffle"].forEach(function (key) {
+    ["rain", "sides", "through", "shuffle", "pipe"].forEach(function (key) {
       F[key].push(new THREE.Vector3());
       V[key].push(1);
     });
+    pipeDelay.push(0);
     V.far.push(1);
     V.ring.push(1);
     V.name.push(1);
@@ -388,6 +395,46 @@
       fig.off = [-nameBox.cx * scale, centerY - nameBox.cy * scale];
       fig.narrow = fig.off;
     });
+    layoutPipe();
+  }
+
+  // Pipe arrival: pack the cubes inside the background tunnel, left to right
+  // in the order they sit in the name, so they pour out without crossing.
+  // The tunnel is fixed on screen while the name is placed and scaled to fit,
+  // so tunnel points are converted into the name's own space.
+  var pipeAxis = new THREE.Vector3(1, 0, 0);
+  var pipeZ = new THREE.Vector3(0, 0, 1);
+
+  function layoutPipe() {
+    if (!usedCount) return;
+    var s = FIG.name.scale || 0.5;
+    var off = FIG.name.off;
+    var r = rng(4242);
+    var order = [];
+    for (var k = 0; k < usedCount; k += 1) order.push(k);
+    order.sort(function (a, b) {
+      return F.name[a].x - F.name[b].x || F.name[b].y - F.name[a].y;
+    });
+    var rank = [];
+    order.forEach(function (index, place) {
+      rank[index] = place / Math.max(1, usedCount - 1);
+    });
+    for (var i = 0; i < COUNT; i += 1) {
+      var u = i < usedCount ? rank[i] : 0;
+      // Keep to the stretch of tunnel that is on screen.
+      var p = curve.getPointAt(0.08 + u * 0.8);
+      p.x += (r() - 0.5) * 0.22;
+      p.y += (r() - 0.5) * 0.22;
+      p.z += (r() - 0.5) * 0.22;
+      p.applyAxisAngle(pipeZ, stream.rotation.z).add(stream.position);
+      p.x -= off[0];
+      p.y -= off[1];
+      p.z += 2.5;
+      p.divideScalar(s).applyAxisAngle(pipeAxis, -FIG.name.rot[0]);
+      F.pipe[i].copy(p);
+      V.pipe[i] = V.name[i];
+      pipeDelay[i] = u;
+    }
   }
 
   // Fill the name formation from the current font. Cubes the name does not
@@ -421,7 +468,9 @@
       V.far[j] = V.name[j];
       V.ring[j] = V.name[j];
     }
-    layoutArrivals(Math.min(cells.length, COUNT));
+    usedCount = Math.min(cells.length, COUNT);
+    layoutArrivals(usedCount);
+    layoutPipe();
   }
 
   // Starting places for the arrivals that are built from the name itself.
@@ -465,6 +514,13 @@
     dur = dur || FIG[from].dur || 1600;
     for (var c = 0; c < COUNT; c += 1) cur[c].copy(F[from][c]);
     morph = { from: from, to: "name", start: performance.now(), dur: dur };
+    // The tunnel has to be there for the cubes to pour out of.
+    if (from === "pipe") {
+      streamOn = true;
+      streamOpacity = 1;
+      tubeMat.opacity = 0.14;
+      pointMat.opacity = 1;
+    }
   }
 
   // The font changed: re-flow from wherever the cubes are now into the new
@@ -566,7 +622,9 @@
 
     var from = FIG[morph.from];
     var to = FIG[morph.to];
-    var f = smooth(morphProgress());
+    var progress = morphProgress();
+    var f = smooth(progress);
+    var stagger = FIG[morph.from].stagger || 0;
     var A = F[morph.from];
     var B = F[morph.to];
     var VA = V[morph.from];
@@ -595,7 +653,8 @@
     group.updateMatrixWorld();
 
     for (var i = 0; i < COUNT; i += 1) {
-      tmp.copy(A[i]).lerp(B[i], f);
+      var fi = stagger ? smooth(Math.max(0, Math.min(1, (progress - pipeDelay[i] * stagger) / (1 - stagger)))) : f;
+      tmp.copy(A[i]).lerp(B[i], fi);
       var vis = lerp(VA[i], VB[i], f);
       if (vis > 0.01 && pointerIn) {
         w.copy(tmp);

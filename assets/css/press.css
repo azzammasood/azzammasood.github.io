@@ -437,12 +437,16 @@ footer {
 
 /* -------------------------------------------------- experience logo sizes */
 
-/* Every company logo sits in the same box, so they read as one size. */
+/* Every company logo is the same 2:1 tile, filled edge to edge by its image
+   (the images in static/images/experience are prepared close to 2:1). */
 :root:root .experience-company-header {
   justify-content: flex-start;
-  width: 9rem;
+  width: 8rem;
   height: 4rem;
   min-height: 0;
+  max-width: none;
+  overflow: hidden;
+  border-radius: 6px !important;
 }
 
 :root:root .experience-company-header img {
@@ -450,8 +454,14 @@ footer {
   height: 100%;
   max-width: none;
   max-height: none;
-  object-fit: contain;
-  object-position: left center;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (min-width: 768px) {
+  :root:root .experience-entry__hero {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
 }
 
 /* ------------------------------------------------------- tighter margins */
