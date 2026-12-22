@@ -531,8 +531,9 @@ footer {
     padding: 0 0.32rem 0.68rem 1.78rem;
   }
 
+  /* Both sidebars use one text size. */
   :root:root:root .projects-page__rail a {
-    font-size: clamp(0.67rem, 0.855vw, 0.81rem);
+    font-size: clamp(0.7rem, 0.92vw, 0.875rem);
     margin-left: -1.665rem;
     padding: 0.32rem 0.52rem 0.32rem 1.665rem;
   }
@@ -544,7 +545,7 @@ footer {
   }
 
   :root:root:root .site-side-nav .nav-link {
-    font-size: clamp(0.73rem, 0.99vw, 0.94rem);
+    font-size: clamp(0.7rem, 0.92vw, 0.875rem);
   }
 }
 

@@ -3,7 +3,9 @@
 // Every time the home page opens the cubes arrive a different way (see
 // ARRIVALS): flying in from all around, swirling in from a ring, raining
 // down, sliding in from both sides, rushing past the camera, re-sorting
-// themselves in place, or pouring out of the pipeline in the background. The same arrival never plays twice in a row.
+// themselves in place, pouring out of the pipeline in the background,
+// bursting from one point, unwrapping from a globe or a helix, dropping in
+// letter by letter, stacking up row by row, or spinning in from a speck. The same arrival never plays twice in a row.
 // The letterforms come from the font preset chosen in the theme menu: the
 // name is drawn with that web font on an offscreen canvas and every filled
 // pixel becomes a cube, two cubes deep. Changing the font re-flows the cubes
@@ -133,10 +135,24 @@
     // Pipe: the cubes start packed inside the background tunnel and leave it
     // one after another ("stagger" is the share of the time spent waiting).
     pipe: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 3400, stagger: 0.62 },
+    // Burst: every cube starts at one point in the middle of the name.
+    burst: { rot: [0.12, 0, -0.6], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 1700 },
+    // Globe: a turning sphere that unwraps into the name.
+    globe: { rot: [0.35, -4.2, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2600 },
+    // Helix: a double strand across the screen that rolls flat.
+    helix: { rot: [2.6, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2600 },
+    // Cascade: the letters drop in from above, left to right.
+    cascade: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2800, stagger: 0.62 },
+    // Build: rows rise from below and stack, bottom row first.
+    build: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2800, stagger: 0.62 },
+    // Spin: the finished name turns once as it grows from a speck ("scaleMul").
+    spin: { rot: [0.12, -6.2832, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2200, scaleMul: 0.03 },
   };
-  var ARRIVALS = ["far", "ring", "gyre", "rain", "sides", "through", "shuffle", "pipe"];
+  var ARRIVALS = ["far", "ring", "gyre", "rain", "sides", "through", "shuffle", "pipe", "burst", "globe", "helix", "cascade", "build", "spin"];
   // Formations placed and sized like the name; the two rings only follow its position.
-  var FITTED = ["name", "live", "rain", "sides", "through", "shuffle", "pipe"];
+  var FITTED = ["name", "live", "rain", "sides", "through", "shuffle", "pipe", "burst", "globe", "helix", "cascade", "build", "spin"];
+  // Arrivals whose starting places are worked out from the name's own cubes.
+  var BUILT = ["rain", "sides", "through", "shuffle", "pipe", "burst", "globe", "helix", "cascade", "build"];
 
   // A different arrival from the one that played last time.
   function pickArrival() {
@@ -273,7 +289,7 @@
     g.fillStyle = invert ? "#000" : "#fff";
     g.fillRect(0, 0, 128, 128);
     g.fillStyle = invert ? "#fff" : "#000";
-    var b = 7;
+    var b = 10;
     g.fillRect(0, 0, 128, b);
     g.fillRect(0, 128 - b, 128, b);
     g.fillRect(0, 0, b, 128);
@@ -322,11 +338,16 @@
   group.add(cellsMesh);
   var role = [];
   var random = rng(20260107);
-  var F = { name: [], live: [], far: [], ring: [], rain: [], sides: [], through: [], shuffle: [], pipe: [] };
+  var F = { name: [], live: [], far: [], ring: [] };
   // Per formation, which instances are in use (1) or parked at zero size (0).
-  var V = { name: [], live: [], far: [], ring: [], rain: [], sides: [], through: [], shuffle: [], pipe: [] };
-  // Pipe arrival: when each cube leaves the tunnel, 0 (first) to 1 (last).
+  var V = { name: [], live: [], far: [], ring: [] };
+  // Staggered arrivals: when each cube sets off, 0 (first) to 1 (last).
   var pipeDelay = [];
+  var D = { pipe: pipeDelay, cascade: [], build: [] };
+  BUILT.forEach(function (key) {
+    F[key] = [];
+    V[key] = [];
+  });
   var usedCount = 0;
 
   for (var i = 0; i < COUNT; i += 1) {
@@ -345,11 +366,13 @@
     F.ring.push(new THREE.Vector3(Math.cos(ang) * ringRad, Math.sin(ang) * ringRad * 0.7, (random() - 0.5) * 3));
     F.name.push(new THREE.Vector3());
     F.live.push(new THREE.Vector3());
-    ["rain", "sides", "through", "shuffle", "pipe"].forEach(function (key) {
+    BUILT.forEach(function (key) {
       F[key].push(new THREE.Vector3());
       V[key].push(1);
     });
     pipeDelay.push(0);
+    D.cascade.push(0);
+    D.build.push(0);
     V.far.push(1);
     V.ring.push(1);
     V.name.push(1);
@@ -358,6 +381,9 @@
   // The second ring arrival uses the same band, tilted and spun the other way.
   F.gyre = F.ring;
   V.gyre = V.ring;
+  // The spin arrival is the finished name itself, turned and shrunk.
+  F.spin = F.name;
+  V.spin = V.name;
 
   // Which font preset the current name cubes were sampled with, and whether
   // that face was actually loaded at the time (otherwise a fallback drew it).
@@ -497,7 +523,27 @@
       F.through[i].set(n.x * 0.15 + ((r() - 0.5) * 3) / s, n.y * 0.15 + ((r() - 0.5) * 3) / s, (24 + r() * 14) / s);
       // Shuffle: every cube starts in another cube's place and they re-sort.
       F.shuffle[i].copy(i < used ? F.name[order[i]] : n);
-      V.rain[i] = V.sides[i] = V.through[i] = V.shuffle[i] = V.name[i];
+      // Burst: one tight clump in the middle of the name.
+      F.burst[i].set(nameBox.cx + ((r() - 0.5) * 0.5) / s, nameBox.cy + ((r() - 0.5) * 0.5) / s, ((r() - 0.5) * 0.5) / s);
+      // Globe: spread evenly over a sphere around the middle of the name.
+      var gi = i < used ? i : i % Math.max(1, used);
+      var gy = 1 - (2 * (gi + 0.5)) / Math.max(1, used);
+      var gr = Math.sqrt(Math.max(0, 1 - gy * gy));
+      var ga = gi * 2.399963;
+      F.globe[i].set(nameBox.cx + (Math.cos(ga) * gr * 2.7) / s, nameBox.cy + (gy * 2.7) / s, (Math.sin(ga) * gr * 2.7) / s);
+      // Helix: two strands wound along the width of the name.
+      var ha = ((n.x - nameBox.cx) / nameBox.w) * Math.PI * 7 + (i % 2 ? Math.PI : 0);
+      var hr = (1.5 + r() * 0.25) / s;
+      F.helix[i].set(n.x, nameBox.cy + Math.cos(ha) * hr, Math.sin(ha) * hr);
+      // Cascade: straight above, leaving in order from left to right.
+      F.cascade[i].set(n.x, n.y + (7.5 + r() * 1.5) / s, n.z);
+      D.cascade[i] = (n.x - nameBox.cx) / nameBox.w + 0.5;
+      // Build: below the screen, leaving in order from the bottom row up.
+      F.build[i].set(n.x + ((r() - 0.5) * 1.5) / s, n.y - (9.5 + r() * 1.5) / s, n.z);
+      D.build[i] = (n.y - nameBox.cy) / nameBox.h + 0.5;
+      BUILT.forEach(function (key) {
+        if (key !== "pipe") V[key][i] = V.name[i];
+      });
     }
   }
 
@@ -594,7 +640,7 @@
   }
 
   function scaleOf(fig) {
-    return narrow ? FIG[fig].narrowScale : FIG[fig].scale;
+    return (narrow ? FIG[fig].narrowScale : FIG[fig].scale) * (FIG[fig].scaleMul || 1);
   }
 
   var tmp = new THREE.Vector3();
@@ -625,6 +671,7 @@
     var progress = morphProgress();
     var f = smooth(progress);
     var stagger = FIG[morph.from].stagger || 0;
+    var delay = D[morph.from] || pipeDelay;
     var A = F[morph.from];
     var B = F[morph.to];
     var VA = V[morph.from];
@@ -653,7 +700,7 @@
     group.updateMatrixWorld();
 
     for (var i = 0; i < COUNT; i += 1) {
-      var fi = stagger ? smooth(Math.max(0, Math.min(1, (progress - pipeDelay[i] * stagger) / (1 - stagger)))) : f;
+      var fi = stagger ? smooth(Math.max(0, Math.min(1, (progress - Math.max(0, Math.min(1, delay[i])) * stagger) / (1 - stagger)))) : f;
       tmp.copy(A[i]).lerp(B[i], fi);
       var vis = lerp(VA[i], VB[i], f);
       if (vis > 0.01 && pointerIn) {
