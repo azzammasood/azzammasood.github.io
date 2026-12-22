@@ -1,9 +1,9 @@
 // Home page hero (layouts/baseof.html + layouts/home.html, styles in
 // assets/css/press.css): the site owner's name built from 3D cubes.
-//   first visit   the cubes fly in from far outside the screen and lock into
-//                 the name, packed edge to edge, and stay
-//   returning     (from another page, or a reload) they start as a wide ring
-//                 outside the screen and swirl inward into the name
+// Every time the home page opens the cubes arrive a different way (see
+// ARRIVALS): flying in from all around, swirling in from a ring, raining
+// down, sliding in from both sides, rushing past the camera, or re-sorting
+// themselves in place. The same arrival never plays twice in a row.
 // The letterforms come from the font preset chosen in the theme menu: the
 // name is drawn with that web font on an offscreen canvas and every filled
 // pixel becomes a cube, two cubes deep. Changing the font re-flows the cubes
@@ -103,7 +103,8 @@
     return out;
   }
 
-  // Deterministic randomness so the arrivals look the same on every visit.
+  // Seeded randomness for where the cubes start; which arrival plays is
+  // picked at random on every visit (pickArrival).
   function rng(seed) {
     return function () {
       seed |= 0;
@@ -116,12 +117,39 @@
 
   // Per formation: group rotation (x, y, z), position on wide and narrow
   // screens (x, y) and scale (with a narrow-screen override).
+  // The name rests facing straight ahead, so the pointer tilts it equally
+  // either way and it never leans before the pointer has moved.
   var FIG = {
-    name: { rot: [0.12, -0.2, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21 },
-    live: { rot: [0.12, -0.2, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21 },
-    far: { rot: [1.4, 2.3, 0.8], off: [0, 0], narrow: [0, 0], scale: 1, narrowScale: 0.7 },
-    ring: { rot: [0.9, 0, -1.2], off: [0, 0.75], narrow: [0, 0.9], scale: 1, narrowScale: 0.6 },
+    name: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21 },
+    live: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21 },
+    // Arrivals. "swirl" spins the whole group as it closes in; "dur" is in ms.
+    far: { rot: [1.4, 2.3, 0.8], off: [0, 0], narrow: [0, 0], scale: 1, narrowScale: 0.7, dur: 2000 },
+    ring: { rot: [0.9, 0, -1.2], off: [0, 0.75], narrow: [0, 0.9], scale: 1, narrowScale: 0.6, swirl: 2.2, dur: 1600 },
+    gyre: { rot: [-0.8, 0.5, 1.2], off: [0, 0.75], narrow: [0, 0.9], scale: 1, narrowScale: 0.6, swirl: -2.8, dur: 1900 },
+    rain: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 1700 },
+    sides: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 1700 },
+    through: { rot: [0.12, 0, 0.5], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2000 },
+    shuffle: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 1800 },
   };
+  var ARRIVALS = ["far", "ring", "gyre", "rain", "sides", "through", "shuffle"];
+  // Formations placed and sized like the name; the two rings only follow its position.
+  var FITTED = ["name", "live", "rain", "sides", "through", "shuffle"];
+
+  // A different arrival from the one that played last time.
+  function pickArrival() {
+    var lastKey = null;
+    try {
+      lastKey = window.localStorage.getItem("pp-arrival");
+    } catch (e) {}
+    var options = ARRIVALS.filter(function (key) {
+      return key !== lastKey;
+    });
+    var key = options[Math.floor(Math.random() * options.length)];
+    try {
+      window.localStorage.setItem("pp-arrival", key);
+    } catch (e) {}
+    return key;
+  }
 
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
@@ -291,9 +319,9 @@
   group.add(cellsMesh);
   var role = [];
   var random = rng(20260107);
-  var F = { name: [], live: [], far: [], ring: [] };
+  var F = { name: [], live: [], far: [], ring: [], rain: [], sides: [], through: [], shuffle: [] };
   // Per formation, which instances are in use (1) or parked at zero size (0).
-  var V = { name: [], live: [], far: [], ring: [] };
+  var V = { name: [], live: [], far: [], ring: [], rain: [], sides: [], through: [], shuffle: [] };
 
   for (var i = 0; i < COUNT; i += 1) {
     var r = random();
@@ -311,11 +339,18 @@
     F.ring.push(new THREE.Vector3(Math.cos(ang) * ringRad, Math.sin(ang) * ringRad * 0.7, (random() - 0.5) * 3));
     F.name.push(new THREE.Vector3());
     F.live.push(new THREE.Vector3());
+    ["rain", "sides", "through", "shuffle"].forEach(function (key) {
+      F[key].push(new THREE.Vector3());
+      V[key].push(1);
+    });
     V.far.push(1);
     V.ring.push(1);
     V.name.push(1);
     V.live.push(1);
   }
+  // The second ring arrival uses the same band, tilted and spun the other way.
+  F.gyre = F.ring;
+  V.gyre = V.ring;
 
   // Which font preset the current name cubes were sampled with, and whether
   // that face was actually loaded at the time (otherwise a fallback drew it).
@@ -344,9 +379,9 @@
     var availW = (window.innerWidth / pxPerUnit) * 0.84;
     var scale = Math.min(availH / nameBox.h, availW / nameBox.w);
     var centerY = (window.innerHeight / 2 - (bandTop + bandBottom) / 2) / pxPerUnit;
-    ["name", "live", "ring"].forEach(function (key) {
+    FITTED.concat(["ring", "gyre"]).forEach(function (key) {
       var fig = FIG[key];
-      if (key !== "ring") {
+      if (FITTED.indexOf(key) !== -1) {
         fig.scale = scale;
         fig.narrowScale = scale;
       }
@@ -386,6 +421,35 @@
       V.far[j] = V.name[j];
       V.ring[j] = V.name[j];
     }
+    layoutArrivals(Math.min(cells.length, COUNT));
+  }
+
+  // Starting places for the arrivals that are built from the name itself.
+  // Distances are in screen-space units, divided by the name's scale.
+  function layoutArrivals(used) {
+    var s = FIG.name.scale || 0.5;
+    var r = rng(911);
+    var order = [];
+    for (var k = 0; k < used; k += 1) order.push(k);
+    for (var m = used - 1; m > 0; m -= 1) {
+      var swap = Math.floor(r() * (m + 1));
+      var held = order[m];
+      order[m] = order[swap];
+      order[swap] = held;
+    }
+    for (var i = 0; i < COUNT; i += 1) {
+      var n = F.name[i];
+      // Rain: straight above the screen, each cube from its own height.
+      F.rain[i].set(n.x, n.y + (6 + r() * 10) / s, n.z + ((r() - 0.5) * 4) / s);
+      // Sides: alternate rows slide in from the left and the right.
+      var side = Math.floor(n.y / PITCH) & 1 ? 1 : -1;
+      F.sides[i].set(n.x + (side * (15 + r() * 8)) / s, n.y, n.z);
+      // Through: a tight bundle behind the camera that rushes past it.
+      F.through[i].set(n.x * 0.15 + ((r() - 0.5) * 3) / s, n.y * 0.15 + ((r() - 0.5) * 3) / s, (24 + r() * 14) / s);
+      // Shuffle: every cube starts in another cube's place and they re-sort.
+      F.shuffle[i].copy(i < used ? F.name[order[i]] : n);
+      V.rain[i] = V.sides[i] = V.through[i] = V.shuffle[i] = V.name[i];
+    }
   }
 
   // ------------------------------------------------------------------ morph
@@ -398,6 +462,7 @@
   }
 
   function arrive(from, dur) {
+    dur = dur || FIG[from].dur || 1600;
     for (var c = 0; c < COUNT; c += 1) cur[c].copy(F[from][c]);
     morph = { from: from, to: "name", start: performance.now(), dur: dur };
   }
@@ -509,7 +574,7 @@
     var offA = offset(morph.from);
     var offB = offset(morph.to);
     var drift = Math.min(window.scrollY, 2600) * 0.0012;
-    var swirl = morph.from === "ring" ? (1 - f) * 2.2 : 0;
+    var swirl = (1 - f) * (FIG[morph.from].swirl || 0);
 
     ray.setFromCamera(ndc, camera);
     if (origin && pointerIn) {
@@ -608,7 +673,7 @@
     pointMat.opacity = 0;
     resize();
     layoutName();
-    arrive("ring", 1600);
+    arrive(pickArrival());
     tick(performance.now());
     start();
     // The swapped-in hero may still be settling; measure the band again.
@@ -673,9 +738,9 @@
 
   if (isHome()) {
     active = true;
-    // First visit: fly in from far outside; otherwise swirl in from the ring.
-    if (root.classList.contains("intro-active")) arrive("far", 2600);
-    else arrive("ring", 1600);
+    // A different arrival each time; slower while the first-visit intro plays.
+    if (root.classList.contains("intro-active")) arrive(pickArrival(), 2600);
+    else arrive(pickArrival());
     tick(performance.now());
     start();
   }

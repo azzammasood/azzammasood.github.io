@@ -7096,6 +7096,46 @@ main, footer {
     width: auto;
   }
 }
+:root {
+  --pp-edge: clamp(1rem, 2.7vw, 2.9rem);
+}
+@media (min-width: 1301px) {
+  :root:root:root:root .projects-page__shell {
+    margin-left: clamp(16rem, 18.5vw, 20.5rem);
+    margin-right: clamp(10.5rem, 13vw, 14.5rem);
+  }
+  :root:root:root:root .section-page--plain .projects-page__shell {
+    margin-left: clamp(2.25rem, 8.5vw, 8.5rem);
+  }
+  :root:root:root:root .section-page--centered .projects-page__shell {
+    margin-left: clamp(10rem, 18.5vw, 21.5rem);
+  }
+  :root:root:root .projects-page__rail {
+    left: max(0rem, calc(var(--pp-edge) - 1.78rem));
+    width: min(12.4rem, 12.15vw);
+    gap: 0.77rem;
+    padding: 0 0.32rem 0.68rem 1.78rem;
+  }
+  :root:root:root .projects-page__rail a {
+    font-size: clamp(0.67rem, 0.855vw, 0.81rem);
+    margin-left: -1.665rem;
+    padding: 0.32rem 0.52rem 0.32rem 1.665rem;
+  }
+  :root:root:root .header .site-side-nav {
+    width: clamp(7.2rem, 8.9vw, 8.95rem) !important;
+    gap: clamp(1rem, 3vh, 1.9rem) !important;
+  }
+  :root:root:root .site-side-nav .nav-link {
+    font-size: clamp(0.73rem, 0.99vw, 0.94rem);
+  }
+}
+:root:root .site-status, :root:root .site-signature {
+  gap: 1rem;
+  font-size: 0.76rem;
+}
+:root:root .site-status__emoji {
+  font-size: 1.05rem;
+}
 @layer base {
   input:where([type='text']),input:where(:not([type])),input:where([type='email']),input:where([type='url']),input:where([type='password']),input:where([type='number']),input:where([type='date']),input:where([type='datetime-local']),input:where([type='month']),input:where([type='search']),input:where([type='tel']),input:where([type='time']),input:where([type='week']),select:where([multiple]),textarea,select {
     appearance: none;
