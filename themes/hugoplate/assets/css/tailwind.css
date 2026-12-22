@@ -6993,7 +6993,7 @@ main, footer {
   --landing-muted-band: oklch(0.23 0.035 56);
 }
 :root {
-  --pp-edge: clamp(0.6rem, 1.3vw, 1.3rem);
+  --pp-edge: clamp(0.8rem, 2.1vw, 2.2rem);
 }
 @media (min-width: 1301px) {
   :root:root:root .header.site-chrome .site-top-controls {
@@ -7079,11 +7079,11 @@ main, footer {
 }
 @media (min-width: 1301px) {
   :root:root:root .projects-page__shell {
-    margin-left: clamp(13.5rem, 15vw, 16.5rem);
-    margin-right: clamp(9rem, 10.5vw, 11.5rem);
+    margin-left: clamp(15rem, 17vw, 19rem);
+    margin-right: clamp(9.5rem, 11.5vw, 13rem);
   }
   :root:root:root .section-page--plain .projects-page__shell {
-    margin-left: clamp(1.5rem, 5vw, 5rem);
+    margin-left: clamp(1.75rem, 7vw, 7rem);
   }
   :root:root:root .section-page--centered .projects-page__shell {
     margin-left: clamp(9rem, 17vw, 20rem);
