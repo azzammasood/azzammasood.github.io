@@ -7188,6 +7188,60 @@ body.is-home .pp-hero {
     overflow-x: auto;
   }
 }
+@media (max-width: 1300px) {
+  :root:root:root .header label[for="nav-toggle"], html.is-desktop-viewport:root:root .header label[for="nav-toggle"] {
+    display: none !important;
+  }
+  :root:root:root:root .header .site-side-nav, html.is-desktop-viewport:root:root:root .header .site-side-nav {
+    display: flex !important;
+    flex: 0 0 100%;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center !important;
+    justify-content: flex-start;
+    gap: 0.15rem 0.2rem !important;
+    order: 3;
+    position: static !important;
+    width: 100% !important;
+    margin: 0;
+    padding: 0 0 0.5rem !important;
+    transform: none;
+  }
+  :root:root:root:root .header .site-side-nav .nav-item {
+    display: block;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+  }
+  :root:root:root:root .header .site-side-nav .nav-link {
+    width: auto;
+    padding: 0.28rem 0.55rem !important;
+    font-size: 0.84rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  :root:root:root:root .header .site-side-nav > li:not(.nav-item) {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  :root:root:root:root .header .site-side-nav, html.is-desktop-viewport:root:root:root .header .site-side-nav {
+    display: grid !important;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    justify-items: start;
+    gap: 0.1rem 0.3rem !important;
+  }
+  :root:root:root:root .header .site-side-nav .nav-link {
+    padding: 0.28rem 0.3rem !important;
+  }
+}
+@media (max-width: 1300px) {
+  :root:root .experience-entry__highlights, :root:root .experience-entry__highlights li {
+    font-size: 1.08rem;
+    line-height: 1.72;
+  }
+}
 @layer base {
   input:where([type='text']),input:where(:not([type])),input:where([type='email']),input:where([type='url']),input:where([type='password']),input:where([type='number']),input:where([type='date']),input:where([type='datetime-local']),input:where([type='month']),input:where([type='search']),input:where([type='tel']),input:where([type='time']),input:where([type='week']),select:where([multiple]),textarea,select {
     appearance: none;
