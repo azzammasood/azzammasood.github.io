@@ -7138,6 +7138,56 @@ body.is-home .pp-hero {
   min-height: 0;
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
+@media (max-width: 1300px) {
+  :root:root:root:root:root .projects-page__rail {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+    margin: 0 0 1.4rem;
+    padding: 0.15rem 0.3rem 0.75rem 0.15rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  :root:root:root:root:root .projects-page__rail a {
+    flex: 0 0 auto;
+    margin-left: 0;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  :root:root:root .about-layout__grid, html.is-desktop-viewport:root:root .about-layout__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+  }
+  :root:root:root .about-layout__image {
+    width: min(62vw, 240px);
+    margin-inline: auto;
+  }
+  :root:root main img, :root:root main video, :root:root main iframe {
+    max-width: 100%;
+  }
+  :root:root main .content {
+    overflow-wrap: anywhere;
+  }
+  :root:root main .content pre, :root:root main .content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
 @layer base {
   input:where([type='text']),input:where(:not([type])),input:where([type='email']),input:where([type='url']),input:where([type='password']),input:where([type='number']),input:where([type='date']),input:where([type='datetime-local']),input:where([type='month']),input:where([type='search']),input:where([type='tel']),input:where([type='time']),input:where([type='week']),select:where([multiple]),textarea,select {
     appearance: none;
