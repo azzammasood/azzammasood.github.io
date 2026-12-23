@@ -5,7 +5,11 @@
 // down, sliding in from both sides, rushing past the camera, re-sorting
 // themselves in place, pouring out of the pipeline in the background,
 // bursting from one point, unwrapping from a globe or a helix, dropping in
-// letter by letter, stacking up row by row, or spinning in from a speck. The same arrival never plays twice in a row.
+// letter by letter, stacking up row by row, spinning in from a speck,
+// closing in from the four corners, each letter showing in the middle before
+// taking its place, or the highlighted cubes appearing before the rest.
+// Scrolling on the home page does not move the page: it pulls the name apart
+// and turns it, and the name closes up again when the scrolling stops. The same arrival never plays twice in a row.
 // The letterforms come from the font preset chosen in the theme menu: the
 // name is drawn with that web font on an offscreen canvas and every filled
 // pixel becomes a cube, two cubes deep. Changing the font re-flows the cubes
@@ -80,6 +84,19 @@
       var x = i === words.length - 1 && words.length > 1 ? maxW - widths[i] : 0;
       g.fillText(word, x + 2, i * lineH + px * 0.86);
     });
+    // Right edge of every letter on each line, to tell which letter a cube is in.
+    var edges = words.map(function (word, i) {
+      var x0 = (i === words.length - 1 && words.length > 1 ? maxW - widths[i] : 0) + 2;
+      var list = [];
+      for (var j = 1; j <= word.length; j += 1) list.push(x0 + g.measureText(word.slice(0, j)).width);
+      return list;
+    });
+    var firstLetter = [];
+    letterCount = 0;
+    words.forEach(function (word) {
+      firstLetter.push(letterCount);
+      letterCount += word.length;
+    });
     var cell = c.width / COLS;
     var rows = Math.ceil(c.height / cell);
     var data = g.getImageData(0, 0, c.width, c.height).data;
@@ -90,8 +107,13 @@
         var sx = Math.min(c.width - 1, Math.floor((col + 0.5) * cell));
         var sy = Math.min(c.height - 1, Math.floor((row + 0.5) * cell));
         if (data[(sy * c.width + sx) * 4 + 3] < 110) continue;
+        var line = Math.min(words.length - 1, Math.floor(sy / lineH));
+        var within = 0;
+        while (within < edges[line].length - 1 && sx >= edges[line][within]) within += 1;
         for (var d = 0; d < DEPTH; d += 1) {
-          out.push(new THREE.Vector3((col - (COLS - 1) / 2) * PITCH, ((rows - 1) / 2 - row) * PITCH, (d - half) * PITCH));
+          var cube = new THREE.Vector3((col - (COLS - 1) / 2) * PITCH, ((rows - 1) / 2 - row) * PITCH, (d - half) * PITCH);
+          cube.letter = firstLetter[line] + within;
+          out.push(cube);
         }
       }
     }
@@ -104,6 +126,10 @@
     }
     return out;
   }
+
+  // How many letters the name has, and which letter each cube belongs to.
+  var letterCount = 1;
+  var letterOf = [];
 
   // Seeded randomness for where the cubes start; which arrival plays is
   // picked at random on every visit (pickArrival).
@@ -147,12 +173,19 @@
     build: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2800, stagger: 0.62 },
     // Spin: the finished name turns once as it grows from a speck ("scaleMul").
     spin: { rot: [0.12, -6.2832, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2200, scaleMul: 0.03 },
+    // Corners: four groups close in, each from its own corner of the screen.
+    corners: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 2100 },
+    // Letters: each letter shows in the middle, then moves to its place, one
+    // after another ("appear": cubes pop in when their turn comes).
+    letters: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 5200, stagger: 0.8, appear: true },
+    // Accent: the highlighted cubes appear first, then the rest fill in.
+    accent: { rot: [0.12, 0, 0], off: [0, 0.75], narrow: [0, 0.9], scale: 0.5, narrowScale: 0.21, dur: 3200, stagger: 0.72, appear: true },
   };
-  var ARRIVALS = ["far", "ring", "gyre", "rain", "sides", "through", "shuffle", "pipe", "burst", "globe", "helix", "cascade", "build", "spin"];
+  var ARRIVALS = ["far", "ring", "gyre", "rain", "sides", "through", "shuffle", "pipe", "burst", "globe", "helix", "cascade", "build", "spin", "corners", "letters", "accent"];
   // Formations placed and sized like the name; the two rings only follow its position.
-  var FITTED = ["name", "live", "rain", "sides", "through", "shuffle", "pipe", "burst", "globe", "helix", "cascade", "build", "spin"];
+  var FITTED = ["name", "live", "rain", "sides", "through", "shuffle", "pipe", "burst", "globe", "helix", "cascade", "build", "spin", "corners", "letters", "accent"];
   // Arrivals whose starting places are worked out from the name's own cubes.
-  var BUILT = ["rain", "sides", "through", "shuffle", "pipe", "burst", "globe", "helix", "cascade", "build"];
+  var BUILT = ["rain", "sides", "through", "shuffle", "pipe", "burst", "globe", "helix", "cascade", "build", "corners", "letters", "accent"];
 
   // A different arrival from the one that played last time.
   function pickArrival() {
@@ -343,7 +376,7 @@
   var V = { name: [], live: [], far: [], ring: [] };
   // Staggered arrivals: when each cube sets off, 0 (first) to 1 (last).
   var pipeDelay = [];
-  var D = { pipe: pipeDelay, cascade: [], build: [] };
+  var D = { pipe: pipeDelay, cascade: [], build: [], letters: [], accent: [] };
   BUILT.forEach(function (key) {
     F[key] = [];
     V[key] = [];
@@ -373,6 +406,9 @@
     pipeDelay.push(0);
     D.cascade.push(0);
     D.build.push(0);
+    D.letters.push(0);
+    D.accent.push(0);
+    letterOf.push(0);
     V.far.push(1);
     V.ring.push(1);
     V.name.push(1);
@@ -481,6 +517,7 @@
     nameBox = { w: maxX - minX + PITCH, h: maxY - minY + PITCH, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
     fitName();
     for (var i = 0; i < COUNT; i += 1) {
+      letterOf[i] = cells[i % cells.length].letter || 0;
       if (i < cells.length) {
         F.name[i].copy(cells[i]);
         V.name[i] = 1;
@@ -512,8 +549,30 @@
       order[m] = order[swap];
       order[swap] = held;
     }
+    // The middle of every letter, for the letter-by-letter arrival.
+    var mid = [];
+    for (var l = 0; l < letterCount; l += 1) mid.push({ x: 0, y: 0, n: 0 });
+    for (var q = 0; q < used; q += 1) {
+      var m0 = mid[letterOf[q]];
+      if (!m0) continue;
+      m0.x += F.name[q].x;
+      m0.y += F.name[q].y;
+      m0.n += 1;
+    }
     for (var i = 0; i < COUNT; i += 1) {
       var n = F.name[i];
+      // Corners: each quarter of the name starts beyond its own screen corner.
+      var qx = n.x < nameBox.cx ? -1 : 1;
+      var qy = n.y < nameBox.cy ? -1 : 1;
+      F.corners[i].set(nameBox.cx + (qx * (9.5 + r() * 3)) / s, nameBox.cy + (qy * (6 + r() * 2.5)) / s, n.z + ((r() - 0.5) * 3) / s);
+      // Letters: the cube's letter, centred on the name and a little nearer.
+      var lm = mid[letterOf[i]];
+      if (lm && lm.n) F.letters[i].set(nameBox.cx + n.x - lm.x / lm.n, nameBox.cy + n.y - lm.y / lm.n, n.z + 2.2 / s);
+      else F.letters[i].copy(n);
+      D.letters[i] = letterOf[i] / Math.max(1, letterCount - 1);
+      // Accent: in place but set back; highlighted cubes go first.
+      F.accent[i].set(n.x, n.y, n.z - 2.5 / s);
+      D.accent[i] = role[i] === "base" ? 0.5 + r() * 0.5 : r() * 0.22;
       // Rain: straight above the screen, each cube from its own height.
       F.rain[i].set(n.x, n.y + (6 + r() * 10) / s, n.z + ((r() - 0.5) * 4) / s);
       // Sides: alternate rows slide in from the left and the right.
@@ -609,6 +668,36 @@
     });
   }
 
+  // Scroll link. The home page itself never scrolls (assets/css/press.css);
+  // the wheel, or a vertical swipe, pulls the name apart instead: down to
+  // spread it, up to close it. It closes by itself shortly after the last move.
+  var pull = 0;
+  var pullTarget = 0;
+  var pullAt = 0;
+
+  function pullBy(amount, event) {
+    if (!active || reduce) return;
+    // Scrolling inside the theme menu is the menu's own.
+    if (event.target && event.target.closest && event.target.closest(".code-theme-switcher__menu")) return;
+    pullTarget = Math.max(0, Math.min(1, pullTarget + amount));
+    pullAt = performance.now();
+  }
+
+  window.addEventListener("wheel", function (event) {
+    var unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? window.innerHeight : 1;
+    pullBy(event.deltaY * unit * 0.0011, event);
+  }, { passive: true });
+  var touchY = null;
+  window.addEventListener("touchstart", function (event) {
+    touchY = event.touches.length === 1 ? event.touches[0].clientY : null;
+  }, { passive: true });
+  window.addEventListener("touchmove", function (event) {
+    if (touchY === null || event.touches.length !== 1) return;
+    var y = event.touches[0].clientY;
+    pullBy((touchY - y) * 0.004, event);
+    touchY = y;
+  }, { passive: true });
+
   // Where the pointer ray passes at a given depth, so the nudge lines up with
   // the cursor whatever depth a cube sits at.
   function pointerAtDepth(z, out) {
@@ -672,13 +761,19 @@
     var f = smooth(progress);
     var stagger = FIG[morph.from].stagger || 0;
     var delay = D[morph.from] || pipeDelay;
+    var appear = !!FIG[morph.from].appear;
+
+    // Scroll link: ease towards the wheel's target, and let go when it stops.
+    if (pullTarget > 0 && t - pullAt > 1400) pullTarget = Math.max(0, pullTarget - dt * 1.4);
+    pull += (pullTarget - pull) * (stalled ? 1 : Math.min(1, dt * 6));
+    var pullScale = scaleOf("name") || 0.5;
     var A = F[morph.from];
     var B = F[morph.to];
     var VA = V[morph.from];
     var VB = V[morph.to];
     var offA = offset(morph.from);
     var offB = offset(morph.to);
-    var drift = Math.min(window.scrollY, 2600) * 0.0012;
+    var drift = 0;
     var swirl = (1 - f) * (FIG[morph.from].swirl || 0);
 
     ray.setFromCamera(ndc, camera);
@@ -691,18 +786,35 @@
       mouse.y += (Math.max(-1, Math.min(1, (ndc.y - origin.y) * 1.6)) - mouse.y) * easeP;
     }
 
-    group.rotation.x = lerp(from.rot[0], to.rot[0], f) - mouse.y * 0.09;
-    group.rotation.y = lerp(from.rot[1], to.rot[1], f) + (reduce ? 0 : Math.sin(t * 0.00025) * 0.1) + mouse.x * 0.16;
+    group.rotation.x = lerp(from.rot[0], to.rot[0], f) - mouse.y * 0.09 + pull * 0.45;
+    group.rotation.y = lerp(from.rot[1], to.rot[1], f) + (reduce ? 0 : Math.sin(t * 0.00025) * 0.1) + mouse.x * 0.16 + pull * 1.1;
     group.rotation.z = lerp(from.rot[2], to.rot[2], f) + swirl;
     // The whole group sits a little behind the focal plane.
     group.position.set(lerp(offA[0], offB[0], f), lerp(offA[1], offB[1], f) + drift, -2.5);
-    group.scale.setScalar(lerp(scaleOf(morph.from), scaleOf(morph.to), f));
+    group.scale.setScalar(lerp(scaleOf(morph.from), scaleOf(morph.to), f) * (1 - pull * 0.3));
     group.updateMatrixWorld();
 
     for (var i = 0; i < COUNT; i += 1) {
-      var fi = stagger ? smooth(Math.max(0, Math.min(1, (progress - Math.max(0, Math.min(1, delay[i])) * stagger) / (1 - stagger)))) : f;
-      tmp.copy(A[i]).lerp(B[i], fi);
+      var fi = f;
       var vis = lerp(VA[i], VB[i], f);
+      if (stagger) {
+        // This cube's own share of the arrival, 0 to 1.
+        var ti = Math.max(0, Math.min(1, (progress - Math.max(0, Math.min(1, delay[i])) * stagger) / (1 - stagger)));
+        if (appear) {
+          // Pop in, hold for a moment, then travel.
+          vis *= smooth(Math.min(1, ti / 0.2));
+          fi = smooth(Math.max(0, (ti - 0.4) / 0.6));
+        } else {
+          fi = smooth(ti);
+        }
+      }
+      tmp.copy(A[i]).lerp(B[i], fi);
+      if (pull > 0.001) {
+        // Scrolling spreads the cubes out from the middle and through depth.
+        tmp.x += (tmp.x - nameBox.cx) * pull * 0.9;
+        tmp.y += (tmp.y - nameBox.cy) * pull * 0.9;
+        tmp.z += (F.far[i].z * pull * 0.14) / pullScale;
+      }
       if (vis > 0.01 && pointerIn) {
         w.copy(tmp);
         group.localToWorld(w);

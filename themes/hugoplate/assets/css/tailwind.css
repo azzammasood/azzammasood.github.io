@@ -6863,31 +6863,7 @@ main, footer {
   transform: none;
 }
 .site-footer-min {
-  display: grid;
-  justify-items: center;
-  gap: 0.8rem;
-  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.1rem, 5vw, 5rem) clamp(2rem, 4vw, 3.5rem);
-  color: var(--color-text-light);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.site-footer-min__menu {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.4rem 1.6rem;
-}
-.site-footer-min__menu a {
-  color: var(--color-text-light);
-  text-decoration: none;
-}
-.site-footer-min__menu a:hover, .site-footer-min__menu a:focus-visible {
-  color: var(--pp-accent);
-}
-.site-footer-min__copy {
-  margin: 0;
+  padding: clamp(1.25rem, 2.5vw, 2rem) 0;
 }
 @media (min-width: 1301px) {
   .site-footer-min {
@@ -7143,6 +7119,24 @@ main, footer {
 }
 :root:root .site-status__emoji {
   font-size: 1.05rem;
+}
+html:has(body.is-home), body.is-home {
+  height: 100svh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body.is-home {
+  display: flex;
+  flex-direction: column;
+}
+body.is-home main {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+body.is-home .pp-hero {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 @layer base {
   input:where([type='text']),input:where(:not([type])),input:where([type='email']),input:where([type='url']),input:where([type='password']),input:where([type='number']),input:where([type='date']),input:where([type='datetime-local']),input:where([type='month']),input:where([type='search']),input:where([type='tel']),input:where([type='time']),input:where([type='week']),select:where([multiple]),textarea,select {
