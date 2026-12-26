@@ -3,7 +3,7 @@ title: "LogicGate"
 meta_title: "LogicGate: a home for business logic"
 description: "One source of truth for metric definitions: stakeholders define rules visually, every change is versioned and approved, and each definition compiles to SQL, Python, or dbt."
 date: 2026-10-14T10:00:00Z
-weight: 2
+weight: 3
 image: "/images/projects/logicgate/logicgate.png"
 thumbnail: "/images/projects/logicgate/logicgate.gif"
 animation: "logicgate"
