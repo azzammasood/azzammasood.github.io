@@ -3363,7 +3363,8 @@ html.is-desktop-viewport .site-side-nav .nav-link {
 }
 
 /* Experience entries don't use separator rules; no other list page shows them above the first item. */
-.experience-entry.project-row {
+.experience-entry.project-row,
+.projects-index .project-row {
   border-top: 0;
 }
 
