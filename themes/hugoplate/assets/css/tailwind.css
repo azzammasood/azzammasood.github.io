@@ -6557,53 +6557,37 @@ body.is-home .site-status, body.is-home .site-signature, body.is-home .site-side
 .pd-arch svg {
   display: block;
   width: 100%;
-  min-width: 46rem;
+  min-width: 40rem;
   height: auto;
-  font-family: var(--font-mono);
+  font-family: "Kalam", "Segoe Print", cursive;
+  text-anchor: middle;
 }
-.pd-arch .a-box {
-  fill: var(--color-light);
-  stroke: var(--color-border);
+.pd-arch .sk {
+  fill: none;
+  stroke: var(--color-text-dark);
   stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.75;
 }
-.pd-arch .a-box--step {
+.pd-arch .sk--hi {
   stroke: var(--color-primary);
+  opacity: 1;
 }
-.pd-arch .a-zone {
-  fill: none;
-  stroke: var(--color-text-light);
-  stroke-width: 1;
-  stroke-dasharray: 5 4;
-  opacity: 0.7;
+.pd-arch .sk--dash {
+  stroke-dasharray: 7 6;
 }
-.pd-arch .a-title {
+.pd-arch .sk-title {
   fill: var(--color-text-dark);
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 700;
 }
-.pd-arch .a-sub {
+.pd-arch .sk-text {
   fill: var(--color-text-light);
-  font-size: 11px;
+  font-size: 14.5px;
 }
-.pd-arch .a-num {
+.pd-arch .sk-note {
   fill: var(--color-primary);
-  font-size: 10.5px;
-  font-weight: 700;
-}
-.pd-arch .a-label {
-  fill: var(--color-primary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.pd-arch .a-arrow {
-  fill: none;
-  stroke: var(--color-text-light);
-  stroke-width: 1.4;
-}
-.pd-arch .a-head {
-  fill: var(--color-text-light);
+  font-size: 14px;
 }
 .pd-arch__caption {
   margin-top: 0.5rem;
