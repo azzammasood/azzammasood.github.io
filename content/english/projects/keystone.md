@@ -4,7 +4,7 @@ meta_title: "Keystone: an open-source supply-chain radar"
 description: "A supply-chain radar over 4.5 billion GitHub events: finds the open-source projects many packages depend on and shows where they are under strain, with every figure traced back to its export."
 date: 2026-12-25T10:00:00Z
 weight: 2
-image: "/images/projects/keystone/keystone.jpg"
+image: "/images/projects/keystone/keystone-dark.jpg"
 website: "https://azzammasood.github.io/keystone-site/"
 categories: ["Data Engineering", "Open Source", "Supply Chain"]
 author: "Ahmad Uzzam Masood"
