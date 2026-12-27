@@ -6,7 +6,7 @@ description: "I care about business impact, team growth, and clean execution."
 # Testimonials
 testimonials:
   - name: "Multi-cloud platforms"
-    designation: "Principal Data Engineer, Nayatel"
+    designation: "Data Engineer, Nayatel"
     avatar: "/images/avatar-sm.png"
     content: "Delivered Lakehouse and warehouse modernization across AWS, Azure, and GCP patterns — open table formats, governed access, and orchestrated ELT with strong test coverage."
 

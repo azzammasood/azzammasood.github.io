@@ -17,7 +17,7 @@ I enjoy building data products, but I also care about the deeper parts of the Da
 
 I currently work at DPL as a forward-deployed Data Engineer for iApartments, a smart apartment platform for multifamily properties. I build batch pipelines on AWS into an Iceberg data lake, curated Redshift models with the dashboards on top, and an AI support agent for the smart devices.
 
-Before DPL, I was a Principal Data Engineer at Nayatel from January 2025 to June 2026.
+Before DPL, I was a Data Engineer at Nayatel from January 2025 to June 2026.
 
 ## Interests
 
